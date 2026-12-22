@@ -60,7 +60,7 @@ header img{width:32px;height:32px;border-radius:8px}
 .in{position:absolute;inset:0;transition:filter .4s}
 #ban{position:absolute;left:50%;top:4.8%;transform:translateX(-50%) scale(.6);opacity:0;background:#ffe22c;border-radius:5px;padding:11px 0;width:43%;text-align:center;font-size:16px;font-weight:900;box-shadow:0 3px 7px rgba(35,25,70,.5);transition:.35s cubic-bezier(.3,1.6,.5,1)}
 #ban.on{opacity:1;transform:translateX(-50%)}#ban.lose{background:#fff}
-.col{position:absolute;top:14.5%;bottom:calc(19% + env(safe-area-inset-bottom));width:41.6%;display:flex;flex-direction:column}
+.col{position:absolute;top:14.5%;bottom:calc(3% + 92px + env(safe-area-inset-bottom));width:41.6%;display:flex;flex-direction:column}
 .col.a{left:4.2%}.col.b{right:4.2%;text-align:right}
 .av{position:relative;height:74px;flex:none}.av svg{position:absolute;bottom:8px;width:65px;height:56px}.a .av svg{left:0}.b .av svg{right:0}
 .av b{position:absolute;left:0;width:65px;text-align:center;top:0;font-size:13px;color:#fff;z-index:2;text-shadow:0 0 3px #3c6d12,0 1px 2px #3c6d12}
@@ -81,6 +81,7 @@ header img{width:32px;height:32px;border-radius:8px}
 #al{flex:1;overflow-y:auto;padding:0 16px 40px}#al h3{color:#becfec;font-size:13px;font-weight:800;margin:14px 0 7px}#al div{display:flex;flex-wrap:wrap;gap:6px}
 #al span{font-size:13px;font-weight:800;padding:2px 6px;border-radius:3px}#al span:not(.tag){background:#435482;color:#e6effe}#al span.tag{color:#0b0a08;background-color:#edc684}
 #key{color:#cbdbf3;font-size:13px;font-weight:600;padding:0 16px 6px}
+@media(max-width:409px){.tag{font-size:11.5px}.row{font-size:12px}#al .tag{font-size:13px}}@media(max-width:374px){.tag{font-size:10.5px;padding:0 3px;letter-spacing:-.4px}.row{font-size:11px}.list{padding:8px 5px}.pair .btn{padding:13px 11px;font-size:12.5px}#al .tag{font-size:13px}}
 </style></head><body><div id="app">
 <header><img src="icon.png" alt="">Tenagrams</header>
 <div id="stage">
@@ -191,7 +192,7 @@ function results(fresh){clearInterval(dots);const m=R.me[R.r],o=R.op[R.r],both=!
  if(reveal){const a=sum(mine),b=sum(opp),first=!m.seen;m.seen=1;R.wins[R.r]=a>b?1:a<b?-1:0;keep();beat();const my=R,rd=R.r;if(first)setTimeout(()=>{if(R===my&&R.r===rd&&R.scr==='res'&&!(R.links||[]).some(l=>l.up)&&$('all').className!=='on')results(0)},6000);
   setTimeout(()=>{if(R!==my||R.r!==rd||R.scr!=='res')return;const B=$('ban');B.textContent=a>b?'YOU WON!':a<b?'YOU LOST!':'DRAW!';B.className='on'+(a>b?'':' lose');if(a!==b)$(a>b?'ca':'cb').classList.add('win');if(first)play(a>b?'win':a<b?'lose':'draw')},fresh?900:400);
   const v=Object.values(R.wins),e=document.createElement('div');e.id='ser';e.textContent=`GAMES WON: YOU ${v.filter(x=>x>0).length} - ${v.filter(x=>x<0).length} THEM`;F.append(e);
-  const p=document.createElement('div');p.className='pair';F.append(p);mk(`ALL WORDS (${valid.length})`,'btn',viewAll,p);mk(R.op[R.r+1]?`YOUR TURN: GAME ${R.r+1}`:'PLAY AGAIN','btn blue',()=>{audio();R.r++;keep();home()},p);if(!(R.links||[]).some(l=>l.up)&&R.sent!==R.r&&!fresh)mk('Send result back','lnk',invite);return}
+  const p=document.createElement('div');p.className='pair';F.append(p);mk(`ALL WORDS (${valid.length})`,'btn',viewAll,p);mk(R.op[R.r+1]?`PLAY GAME ${R.r+1}`:'PLAY AGAIN','btn blue',()=>{audio();R.r++;keep();home()},p);if(!(R.links||[]).some(l=>l.up)&&R.sent!==R.r&&!fresh)mk('Send result back','lnk',invite);return}
  const x=mk('','btn dark',()=>{});let n=0;x.style.width='262px';const t=()=>{x.textContent=(o&&playing(o)?'OPPONENT IS PLAYING':'WAITING FOR OPPONENT')+'.'.repeat(n=(n+1)%4)};t();dots=setInterval(t,500);
  mk(R.note||(R.sent===R.r?'Send again':'Send my turn'),'lnk',invite);
  if(fresh&&R.sent!==R.r&&!(o&&playing(o))){const my=R;setTimeout(()=>{const q=R===my&&R.op[R.r];if(R!==my||R.scr!=='res'||(q&&(q.d||playing(q))))return;$('send').textContent='SEND';$('dt').textContent='Text it to your opponent. They get the same letters.';$('send').onclick=invite;$('dim').className='on'},900)}}
