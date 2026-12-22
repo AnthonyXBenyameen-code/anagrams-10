@@ -11,7 +11,8 @@
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{height:100%;overflow:hidden;background:#191b20;overscroll-behavior:none}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Helvetica Neue",Arial,sans-serif;color:#080a0d;-webkit-font-smoothing:antialiased}
-button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+html,body,#app,#app *{touch-action:manipulation}#play,#play *{touch-action:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
 #app{position:relative;height:100dvh;max-width:480px;margin:auto;display:flex;flex-direction:column;overflow:hidden}
 header{flex:none;height:calc(54px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 17px 0;display:flex;align-items:center;gap:10px;background:#191b20;color:#fff;font-size:20px;font-weight:600}
 header img{width:32px;height:32px;border-radius:8px}
@@ -45,7 +46,7 @@ header img{width:32px;height:32px;border-radius:8px}
 .slot.ok{animation:ok 1.3s}.slot.bad{animation:bad 1.3s}
 @keyframes ok{0%,45%{background:radial-gradient(#36466d,#7091bf);background-color:#617ca7;box-shadow:inset 0 0 6px #85a9d4}to{background-color:#2d3d5b}}
 @keyframes bad{0%,45%{background-color:#a8586f;box-shadow:inset 0 0 6px #c0728a}to{background-color:#2d3d5b}}
-.hole{border:1.5px solid rgba(66,54,105,.75)}
+.hole{border:1.5px solid rgba(38,62,98,.75)}
 .tile,.mini i,.tag{background:#edc684;background-size:cover;color:#0b0a08}
 .tile{z-index:2;display:grid;place-items:center;font-family:"Helvetica Neue",Arial,sans-serif;font-weight:700;box-shadow:0 4px 5px rgba(28,16,40,.55),inset 0 1px 0 1px rgba(255,238,200,.75),inset 0 -1px 0 1px rgba(176,122,54,.5);transition:transform .17s cubic-bezier(.3,.8,.4,1.1)}
 .gold .tile{filter:hue-rotate(10deg) saturate(1.45) brightness(1.03)}
@@ -174,7 +175,11 @@ function enter(){if(!live||line.length<3)return;const w=line.map(t=>t.ch).join('
 function score(){$('wc').textContent=found.length;$('sc').textContent=pad(sum(found))}
 function save(){const m=R.me[R.r];if(m&&!m.d){m.w=found.slice();keep()}}
 function shuffle(){if(!live)return;const h=tiles.map(t=>t.home);for(let i=N-1;i>0;i--){const j=Math.random()*(i+1)|0;[h[i],h[j]]=[h[j],h[i]]}tiles.forEach((t,i)=>t.home=h[i]);play('shuffle');draw()}
-$('enter').onclick=enter;$('shuf').onclick=shuffle;
+/* act on touch-down (no waiting for a click) and cancel the touch, so fast taps can never become Safari's double-tap zoom */
+for(const [i,f] of [['enter',enter],['shuf',shuffle]]){$(i).addEventListener('pointerdown',e=>{e.preventDefault();f()});$(i).addEventListener('click',e=>{if(e.detail===0)f()})}
+for(const t of ['touchstart','touchend'])$('play').addEventListener(t,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+let lastTap=0;document.addEventListener('touchend',e=>{const n=Date.now(),fast=n-lastTap<350;lastTap=n;if(fast&&e.cancelable&&!e.target.closest('button,#al,.list'))e.preventDefault()},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(!live||e.metaKey||e.ctrlKey)return;if(e.key==='Enter'){e.preventDefault();enter()}else if(e.key==='Backspace')del(line.length-1);else if(e.key===' '){e.preventDefault();shuffle()}else if(/^[a-z]$/i.test(e.key))add(tiles.filter(t=>!line.includes(t)&&t.ch===e.key.toLowerCase()).sort((a,b)=>a.home-b.home)[0])});
 function begin(){const m=R.me[R.r];found=m.w.slice();end=m.at+SECS*1000;G={p:puz(R.r)};setValid(G.p);build();score();show('play');live=true;let last=99;
  clearInterval(tick);const f=()=>{const l=Math.max(0,Math.min(SECS,Math.ceil((end-Date.now())/1000)));$('time').textContent=l===60?'01:00':'00:'+String(l).padStart(2,'0');if(l<last&&l<=5&&l>0)play('tick');last=l;if(Date.now()>=end){clearInterval(tick);over()}};tick=setInterval(f,100);f()}
@@ -250,7 +255,7 @@ function route(){const h=location.hash.slice(1).match(/^g\.([a-z0-9]{16})(?:\.([
  const l=LS.get('last'),x=l&&LS.get('room:'+l);const done=x&&x.me[x.r]&&x.me[x.r].seen;openRoom(x&&!done?l:rid(16))}
 $('me1').outerHTML=face('me');wood();torn(document.querySelector('#card .paper'),true);
 $('mini').innerHTML=[...'ABCDEFGHIJ'].map(c=>`<i>${c}</i>`).join('');
-new ResizeObserver(()=>G&&layout()).observe($('stage'));document.addEventListener('gesturestart',e=>e.preventDefault());
-(async function load(){try{const r=await fetch('words.txt');if(!r.ok)throw 0;DICT=(await r.text()).split('\n');route();addEventListener('hashchange',route);addEventListener('pointerdown',audio,{passive:true})}
+new ResizeObserver(()=>G&&layout()).observe($('stage'));for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+(async function load(){try{const r=await fetch('words.txt');if(!r.ok)throw 0;DICT=(await r.text()).split('\n');route();addEventListener('hashchange',route);for(const t of ['pointerdown','touchend','click'])addEventListener(t,audio,{passive:true,capture:true})}
  catch(e){show('how');const b=$('start');b.disabled=false;b.textContent='Try again';R=R||{}}})();
 </script></body></html>
